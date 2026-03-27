@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedidos Açaístel</title>
+  <style>
+    :root{--bg:#2d014d;--card:#5f0099;--card2:#6f13ad;--gold:#ffd54a;--green:#10b461;--red:#ff6565;--text:#fff;--muted:#ead9ff;--line:rgba(255,255,255,.14)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#23003d);color:var(--text)}
+    .page{max-width:1280px;margin:0 auto;padding:20px 16px 40px}
+    .title{font-size:30px;font-weight:800;margin:0 0 6px}
+    .sub{color:var(--muted);margin-bottom:18px}
+    .card{background:linear-gradient(180deg,var(--card),var(--card2));border-radius:24px;padding:18px;margin-bottom:18px;border:1px solid var(--line)}
+    .grid{display:grid;gap:12px}
+    .form-grid{grid-template-columns:1fr 1fr 1.3fr .7fr .9fr .9fr auto}
+    .filters{grid-template-columns:2fr 1fr 1fr auto auto}
+    .summary{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .history-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+    input,select,button{font:inherit;border:none;outline:none}
+    .field,.select{width:100%;background:#fff;color:#2d014d;padding:14px;border-radius:14px}
+    .btn{background:var(--gold);color:#3d1f00;font-weight:700;padding:14px 16px;border-radius:14px;cursor:pointer}
+    .btn.secondary{background:#fff;color:#4b007d}
+    .metric{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:18px;padding:16px}
+    .metric .t{color:var(--muted);font-size:14px;margin-bottom:8px}
+    .metric .v{font-size:28px;font-weight:800}
+    .code-box{margin-top:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);color:var(--muted);font-size:13px;line-height:1.45}
+    .code-box strong{color:var(--gold)}
+    .day-group{margin-top:18px;border-top:1px solid var(--line)}
+    .day-head{padding:16px 18px;font-weight:800;color:var(--gold);font-size:18px;background:rgba(255,255,255,.05)}
+    .row{display:grid;grid-template-columns:1.1fr 1.9fr .7fr .8fr .9fr 1.4fr;gap:10px;align-items:center;padding:16px 18px;border-top:1px solid var(--line)}
+    .tag{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    .pendente{background:rgba(255,255,255,.15);color:#fff}
+    .pago{background:rgba(16,180,97,.18);color:#8dffbe}
+    .actions{display:flex;gap:6px;flex-wrap:wrap}
+    .a-btn{padding:8px 10px;border-radius:10px;background:#fff;color:#4b007d;font-weight:700;cursor:pointer}
+    .a-btn.delete{background:var(--red);color:#fff}
+    .a-btn.receive{background:#18c46b;color:#fff}
+    .muted{color:var(--muted)}
+    .empty,.tip{padding:16px;color:var(--muted)}
+    .history-table{width:100%;border-collapse:collapse}
+    .history-table th,.history-table td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:center}
+    .history-table th{color:var(--muted);font-size:13px}
+    .history-table th:first-child,.history-table td:first-child{text-align:left}
+    .report-grid{display:grid;gap:14px;grid-template-columns:1.2fr .9fr .9fr}
+    .report-card{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:18px;padding:16px}
+    .report-title{font-size:18px;font-weight:800;color:var(--gold);margin-bottom:12px}
+    .mini-list{display:grid;gap:8px}
+    .mini-item{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+    .mini-item span:last-child{font-weight:700}
+    .mini-muted{color:var(--muted);font-size:13px}
+    .report-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+    .report-filter{min-width:190px;background:#fff;color:#2d014d;padding:12px;border-radius:12px}
+    .turbo-summary{grid-template-columns:repeat(6,minmax(0,1fr));margin:14px 0}
+    .settings-grid{grid-template-columns:repeat(3,minmax(0,1fr)) auto auto}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+    .kpi-note{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);color:var(--muted);line-height:1.45}
+    .vip-name{font-size:15px;color:var(--muted);margin-top:6px;line-height:1.35}
+    .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .tiny{font-size:12px;color:var(--muted)}
+    @media (max-width:980px){
+      .form-grid,.filters,.summary,.history-summary,.report-grid,.turbo-summary,.settings-grid{grid-template-columns:1fr 1fr}
+      .row{grid-template-columns:1fr;gap:8px}
+      .row>div{display:flex;justify-content:space-between;gap:8px}
+      .row>div::before{content:attr(data-label);color:var(--muted);font-size:13px;font-weight:700}
+    }
+    @media (max-width:640px){
+      .form-grid,.filters,.summary,.history-summary,.report-grid,.turbo-summary,.settings-grid{grid-template-columns:1fr}
+      .title{font-size:26px}
+      .metric .v{font-size:24px}
+      .card{padding:14px}
+      .row{padding:14px}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="title">Pedidos Açaístel</div>
+    <div class="sub">Histórico diário por data, busca por nome/telefone/pedido, fiado, integração com estoque e painel turbo de gestão.</div>
+
+    <div class="card">
+      <div class="grid form-grid">
+        <input id="cliente" class="field" list="clientesSugestoes" placeholder="Cliente">
+        <datalist id="clientesSugestoes"></datalist>
+        <input id="telefone" class="field" list="telefonesSugestoes" placeholder="Telefone">
+        <datalist id="telefonesSugestoes"></datalist>
+        <input id="pedido" class="field" placeholder="Ex: 3 granola leite condensado">
+        <input id="valor" class="field" type="number" step="0.01" placeholder="Valor">
+        <input id="dataPedido" class="field" type="date" placeholder="Data">
+        <select id="pagamento" class="select">
+          <option value="Pix">Pix</option>
+          <option value="Dinheiro">Dinheiro</option>
+          <option value="Cartão">Cartão</option>
+          <option value="Fiado">Fiado</option>
+        </select>
+        <button id="addBtn" class="btn">Adicionar pedido</button>
+      </div>
+
+      <div class="tip">Pedido com pagamento <strong>Fiado</strong> fica pendente e não entra no caixa. Quando o cliente pagar, clique em <strong>Receber</strong>. Você também pode escolher a <strong>data do pedido</strong> manualmente. Se não estiver vendo os pedidos para clicar, use <strong>Limpar filtros</strong>. Para pagamento normal, o sistema já salva como <strong>Pago</strong> e baixa o estoque na hora.</div>
+
+      <div class="code-box">
+        <strong>Códigos:</strong><br>
+        1 = Açaí 300 • 2 = Açaí 400 • 3 = Açaí 500 • 4 = Açaí 700<br>
+        10 = Pastel • 20 = Refri lata • 21 = Refri 1L • 30 = Combo 500 + 300
+      </div>
+
+      <div class="grid filters" style="margin-top:12px">
+        <input id="searchInput" class="field" placeholder="Buscar por cliente, telefone ou pedido">
+        <select id="statusFilter" class="select">
+          <option value="todos">Todos os status</option>
+          <option value="Pendente">Pendente</option>
+          <option value="Pago">Pago</option>
+        </select>
+        <input id="dateFilter" class="field" type="date">
+        <button id="refreshBtn" class="btn secondary">Atualizar</button>
+        <button id="clearFiltersBtn" class="btn secondary">Limpar filtros</button>
+      </div>
+    </div>
+
+    <div class="grid summary">
+      <div class="metric"><div class="t">Pedidos do dia</div><div id="mTotal" class="v">0</div></div>
+      <div class="metric"><div class="t">Pagos do dia</div><div id="mPago" class="v">0</div></div>
+      <div class="metric"><div class="t">Pendentes do dia</div><div id="mPend" class="v">0</div></div>
+      <div class="metric"><div class="t">Fiado aberto do dia</div><div id="mFiado" class="v">R$ 0,00</div></div>
+      <div class="metric"><div class="t">Data filtrada</div><div id="mDataFiltro" class="v">Hoje</div></div>
+    </div>
+
+    <div class="card">
+      <div class="title" style="font-size:24px;margin-bottom:12px">Resumo do histórico</div>
+      <div class="grid history-summary">
+        <div class="metric"><div class="t">Dias com pedidos</div><div id="hDias" class="v">0</div></div>
+        <div class="metric"><div class="t">Total de pedidos</div><div id="hPedidos" class="v">0</div></div>
+        <div class="metric"><div class="t">Total pagos</div><div id="hPagos" class="v">0</div></div>
+        <div class="metric"><div class="t">Valor pago total</div><div id="hValor" class="v">R$ 0,00</div></div>
+      </div>
+
+      <table class="history-table" style="margin-top:14px">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Total pedidos</th>
+            <th>Pagos</th>
+            <th>Pendentes</th>
+            <th>Valor pago</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card" id="lista"></div>
+
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <div class="title" style="font-size:24px;margin:0">Painel turbo</div>
+          <div class="sub" style="margin:6px 0 0">Visão rápida de faturamento, meta, cliente VIP e lucro estimado.</div>
+        </div>
+        <div class="pill">⚡ Nível máximo ativado</div>
+      </div>
+
+      <div class="grid turbo-summary">
+        <div class="metric"><div class="t">Faturamento do período</div><div id="turboFaturamento" class="v">R$ 0,00</div></div>
+        <div class="metric"><div class="t">Ticket médio</div><div id="turboTicket" class="v">R$ 0,00</div></div>
+        <div class="metric"><div class="t">Cliente VIP</div><div id="turboVip" class="v">-</div><div id="turboVipInfo" class="vip-name">Sem dados ainda</div></div>
+        <div class="metric"><div class="t">Melhor dia</div><div id="turboMelhorDia" class="v">-</div><div id="turboMelhorDiaInfo" class="vip-name">Sem movimento ainda</div></div>
+        <div class="metric"><div class="t">Lucro estimado</div><div id="turboLucro" class="v">R$ 0,00</div><div class="vip-name">Baseado na margem configurada</div></div>
+        <div class="metric"><div class="t">Meta do período</div><div id="turboMeta" class="v">0%</div><div id="turboMetaInfo" class="vip-name">R$ 0,00 / R$ 0,00</div></div>
+      </div>
+
+      <div id="turboProj" class="kpi-note">Projeção mensal: aguardando dados.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <div class="title" style="font-size:24px;margin:0">Configuração rápida</div>
+          <div class="sub" style="margin:6px 0 0">Ajuste metas e margem estimada sem mexer no restante do sistema.</div>
+        </div>
+      </div>
+      <div class="grid settings-grid">
+        <input id="metaDiariaCfg" class="field" type="number" step="0.01" placeholder="Meta diária">
+        <input id="metaMensalCfg" class="field" type="number" step="0.01" placeholder="Meta mensal">
+        <input id="margemCfg" class="field" type="number" step="0.01" placeholder="Margem estimada %">
+        <button id="saveConfigBtn" class="btn">Salvar metas</button>
+        <button id="resetConfigBtn" class="btn secondary">Padrão</button>
+      </div>
+      <div class="kpi-note">
+        Use a margem estimada para acompanhar lucro de forma rápida. Ex.: 35 significa que você quer ver 35% do faturamento como lucro aproximado.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="report-head">
+        <div>
+          <div class="title" style="font-size:24px;margin:0">Relatórios</div>
+          <div class="sub" style="margin:6px 0 0">Acompanhe clientes, pagamentos e produtos vendidos.</div>
+        </div>
+        <select id="reportRange" class="report-filter">
+          <option value="dia">Hoje</option>
+          <option value="mes" selected>Este mês</option>
+          <option value="todos">Todo período</option>
+        </select>
+      </div>
+      <div class="grid report-grid">
+        <div class="report-card">
+          <div class="report-title">Clientes que mais compram</div>
+          <div id="clientesRanking" class="mini-list"></div>
+        </div>
+        <div class="report-card">
+          <div class="report-title">Recebido por pagamento</div>
+          <div id="pagamentosResumo" class="mini-list"></div>
+        </div>
+        <div class="report-card">
+          <div class="report-title">Produtos vendidos</div>
+          <div id="produtosResumo" class="mini-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBu1hRG2tXqnpZC0aMwADIeHDI4CdOEDCc",
+  authDomain: "raspadinha-atualizada.firebaseapp.com",
+  projectId: "raspadinha-atualizada",
+  storageBucket: "raspadinha-atualizada.firebasestorage.app",
+  messagingSenderId: "287257624054",
+  appId: "1:287257624054:web:79639f835cff59bdb51bd7",
+  measurementId: "G-29CLHSR79B"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const els = {
+  cliente: document.getElementById('cliente'),
+  telefone: document.getElementById('telefone'),
+  pedido: document.getElementById('pedido'),
+  valor: document.getElementById('valor'),
+  dataPedido: document.getElementById('dataPedido'),
+  pagamento: document.getElementById('pagamento'),
+  addBtn: document.getElementById('addBtn'),
+  searchInput: document.getElementById('searchInput'),
+  statusFilter: document.getElementById('statusFilter'),
+  dateFilter: document.getElementById('dateFilter'),
+  refreshBtn: document.getElementById('refreshBtn'),
+  clearFiltersBtn: document.getElementById('clearFiltersBtn'),
+  lista: document.getElementById('lista'),
+  mTotal: document.getElementById('mTotal'),
+  mPago: document.getElementById('mPago'),
+  mPend: document.getElementById('mPend'),
+  mFiado: document.getElementById('mFiado'),
+  mDataFiltro: document.getElementById('mDataFiltro'),
+  hDias: document.getElementById('hDias'),
+  hPedidos: document.getElementById('hPedidos'),
+  hPagos: document.getElementById('hPagos'),
+  hValor: document.getElementById('hValor'),
+  historyBody: document.getElementById('historyBody'),
+  clientesSugestoes: document.getElementById('clientesSugestoes'),
+  telefonesSugestoes: document.getElementById('telefonesSugestoes'),
+  reportRange: document.getElementById('reportRange'),
+  clientesRanking: document.getElementById('clientesRanking'),
+  pagamentosResumo: document.getElementById('pagamentosResumo'),
+  produtosResumo: document.getElementById('produtosResumo'),
+  turboFaturamento: document.getElementById('turboFaturamento'),
+  turboTicket: document.getElementById('turboTicket'),
+  turboVip: document.getElementById('turboVip'),
+  turboVipInfo: document.getElementById('turboVipInfo'),
+  turboMelhorDia: document.getElementById('turboMelhorDia'),
+  turboMelhorDiaInfo: document.getElementById('turboMelhorDiaInfo'),
+  turboLucro: document.getElementById('turboLucro'),
+  turboMeta: document.getElementById('turboMeta'),
+  turboMetaInfo: document.getElementById('turboMetaInfo'),
+  turboProj: document.getElementById('turboProj'),
+  metaDiariaCfg: document.getElementById('metaDiariaCfg'),
+  metaMensalCfg: document.getElementById('metaMensalCfg'),
+  margemCfg: document.getElementById('margemCfg'),
+  saveConfigBtn: document.getElementById('saveConfigBtn'),
+  resetConfigBtn: document.getElementById('resetConfigBtn'),
+};
+
+let pedidos = [];
+let estoqueMap = {};
+
+const CODIGOS = {"1":"Açaí 300","2":"Açaí 400","3":"Açaí 500","4":"Açaí 700","10":"Pastel","20":"Refri lata","21":"Refri 1L","30":"Combo 500 + 300"};
+const CONFIG_KEY = 'acaiistel_turbo_config_v1';
+const DEFAULT_CONFIG = { metaDiaria: 350, metaMensal: 9000, margem: 35 };
+
+function normalizePhone(v){ return String(v||'').replace(/\D/g,''); }
+function br(v){ return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+
+function daysInMonth(iso){
+  const [y,m] = String(iso || hojeISO()).split('-');
+  return new Date(Number(y), Number(m), 0).getDate();
+}
+function loadConfig(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
+    return {
+      metaDiaria: Number(raw.metaDiaria || DEFAULT_CONFIG.metaDiaria),
+      metaMensal: Number(raw.metaMensal || DEFAULT_CONFIG.metaMensal),
+      margem: Number(raw.margem || DEFAULT_CONFIG.margem),
+    };
+  }catch{
+    return {...DEFAULT_CONFIG};
+  }
+}
+let config = loadConfig();
+function saveConfig(next){
+  config = {
+    metaDiaria: Number(next.metaDiaria || DEFAULT_CONFIG.metaDiaria),
+    metaMensal: Number(next.metaMensal || DEFAULT_CONFIG.metaMensal),
+    margem: Number(next.margem || DEFAULT_CONFIG.margem),
+  };
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+  syncConfigInputs();
+}
+function syncConfigInputs(){
+  if(els.metaDiariaCfg) els.metaDiariaCfg.value = config.metaDiaria;
+  if(els.metaMensalCfg) els.metaMensalCfg.value = config.metaMensal;
+  if(els.margemCfg) els.margemCfg.value = config.margem;
+}
+function buildClientLifetimeMap(){
+  const map = new Map();
+  pedidos.filter(p => p.status === 'Pago').forEach(p => {
+    const key = normalizePhone(p.telefone) || keyName(p.cliente || 'cliente');
+    const atual = map.get(key) || { valor: 0, pedidos: 0 };
+    atual.valor += Number(p.valor || 0);
+    atual.pedidos += 1;
+    map.set(key, atual);
+  });
+  return map;
+}
+
+function hoje(){ return new Date().toLocaleDateString('pt-BR'); }
+function hora(){ return new Date().toLocaleTimeString('pt-BR'); }
+function hojeISO(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function isoToBr(iso){ if(!iso||!iso.includes('-')) return ''; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
+function toISO(br){ if(!br || !br.includes('/')) return ''; const [dd,mm,yy]=br.split('/'); return `${yy}-${mm.padStart(2,'0')}-${dd.padStart(2,'0')}`; }
+function esc(t){ return String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'); }
+function keyName(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+
+function sortPedidos(rows){
+  return rows.sort((a,b) => {
+    const ad = toISO(a.data || '') || '0000-00-00';
+    const bd = toISO(b.data || '') || '0000-00-00';
+    if (ad !== bd) return ad < bd ? 1 : -1;
+    const ah = a.hora || '';
+    const bh = b.hora || '';
+    return ah < bh ? 1 : -1;
+  });
+}
+function parsePedidoInput(text){
+  const raw = String(text || '').trim();
+  if(!raw) return [];
+  const parts = raw.split(/\s*\+\s*/).filter(Boolean);
+  const items = [];
+  for(const partRaw of parts){
+    let part = partRaw.trim();
+    if(!part) continue;
+    let qty = 1;
+    let code = '';
+    let extra = '';
+    let m = part.match(/^(\d+)\s*[xX]\s*(\d+)(?:\s+(.*))?$/);
+    if(m){
+      qty = Number(m[1] || 1);
+      code = m[2];
+      extra = (m[3] || '').trim();
+    } else {
+      m = part.match(/^(\d+)(?:\s+(.*))?$/);
+      if(m && CODIGOS[m[1]]){
+        code = m[1];
+        extra = (m[2] || '').trim();
+      }
+    }
+    if(code && CODIGOS[code]){
+      const nome = CODIGOS[code];
+      items.push({ qty, nome, code, texto: extra ? `${qty > 1 ? qty + 'x ' : ''}${nome} ${extra}`.trim() : `${qty > 1 ? qty + 'x ' : ''}${nome}`.trim() });
+      continue;
+    }
+    m = part.match(/^(\d+)\s*[xX]\s*(.+)$/);
+    if(m){
+      qty = Number(m[1] || 1);
+      part = m[2].trim();
+    }
+    items.push({ qty, nome: part, code: '', texto: `${qty > 1 ? qty + 'x ' : ''}${part}`.trim() });
+  }
+  return items;
+}
+function expandPedidoCodes(text){
+  const items = parsePedidoInput(text);
+  return items.length ? items.map(item => item.texto).join(' + ') : String(text || '').trim();
+}
+function inferPedidoItems(pedidoText){
+  const normalized = keyName(pedidoText);
+  const parsed = parsePedidoInput(pedidoText);
+  if(parsed.length > 1) return parsed;
+  const qtyMatch = normalized.match(/^(\d+)\s+/);
+  const qty = qtyMatch ? Number(qtyMatch[1]) : 1;
+  const base = normalized.replace(/^(\d+)\s*[xX]?\s*/, '').trim();
+  if(base.includes('combo') && base.includes('500') && base.includes('300')) return [{qty, nome:'Combo 500 + 300', code:'30', texto:`${qty > 1 ? qty + 'x ' : ''}Combo 500 + 300`.trim()}];
+  if(base.includes('pastel')) return [{qty, nome:'Pastel', code:'10', texto:`${qty > 1 ? qty + 'x ' : ''}Pastel`.trim()}];
+  if(base.includes('refri') && base.includes('1l')) return [{qty, nome:'Refri 1L', code:'21', texto:`${qty > 1 ? qty + 'x ' : ''}Refri 1L`.trim()}];
+  if(base.includes('refri')) return [{qty, nome:'Refri lata', code:'20', texto:`${qty > 1 ? qty + 'x ' : ''}Refri lata`.trim()}];
+  if(base.includes('700')) return [{qty, nome:'Açaí 700', code:'4', texto:`${qty > 1 ? qty + 'x ' : ''}Açaí 700`.trim()}];
+  if(base.includes('500')) return [{qty, nome:'Açaí 500', code:'3', texto:`${qty > 1 ? qty + 'x ' : ''}Açaí 500`.trim()}];
+  if(base.includes('400')) return [{qty, nome:'Açaí 400', code:'2', texto:`${qty > 1 ? qty + 'x ' : ''}Açaí 400`.trim()}];
+  if(base.includes('300')) return [{qty, nome:'Açaí 300', code:'1', texto:`${qty > 1 ? qty + 'x ' : ''}Açaí 300`.trim()}];
+  return [{qty, nome:pedidoText, code:'', texto:pedidoText}];
+}
+function updateClientSuggestions(){
+  const seenNames = new Set();
+  const seenPhones = new Set();
+  els.clientesSugestoes.innerHTML = '';
+  els.telefonesSugestoes.innerHTML = '';
+  pedidos.forEach(p => {
+    if(p.cliente && !seenNames.has(p.cliente.toLowerCase())){
+      seenNames.add(p.cliente.toLowerCase());
+      const opt = document.createElement('option');
+      opt.value = p.cliente;
+      els.clientesSugestoes.appendChild(opt);
+    }
+    if(p.telefone && !seenPhones.has(normalizePhone(p.telefone))){
+      seenPhones.add(normalizePhone(p.telefone));
+      const opt = document.createElement('option');
+      opt.value = p.telefone;
+      els.telefonesSugestoes.appendChild(opt);
+    }
+  });
+}
+async function loadEstoque(){
+  try{
+    const snap = await getDocs(collection(db,'estoque'));
+    estoqueMap = {};
+    snap.forEach(d => {
+      const data = d.data();
+      if(!data.deleted) estoqueMap[keyName(data.nome)] = { id:d.id, ...data };
+    });
+  }catch(e){
+    console.error(e);
+    estoqueMap = {};
+  }
+}
+function buildSnapshotForPedido(pedidoText){
+  const snap = {};
+  function add(nome, qtd){ const key = keyName(nome); snap[key] = Number((snap[key] || 0)) + Number(qtd || 0); }
+  const items = inferPedidoItems(pedidoText);
+  const t = keyName(pedidoText);
+  const extras = {
+    avela: t.includes('avela'),
+    ninho: t.includes('ninho'),
+    morango: t.includes('morango'),
+    cookies: t.includes('cookies'),
+    cremeAmendoim: t.includes('amendoim') && t.includes('creme'),
+    granola: t.includes('granola'),
+    amendoim: t.includes('amendoim') && !t.includes('creme'),
+    ovomaltine: t.includes('ovomaltine'),
+    leitePo: t.includes('leite em po'),
+    leiteCondensado: t.includes('leite condensado')
+  };
+
+  for(const item of items){
+    const nome = keyName(item.nome);
+    const qty = Number(item.qty || 1);
+    if(nome.includes('combo') && nome.includes('500') && nome.includes('300')){
+      add('copo 500ml', qty); add('copo 300ml', qty); add('acai', 0.8 * qty); add('tampa', 2 * qty); add('colher', 2 * qty); add('sacola', qty);
+      continue;
+    }
+    if(nome.includes('pastel')){ add('embalagem pastel', qty); add('papel toalha', qty); add('ketchup', qty); add('maionese', qty); continue; }
+    if(nome.includes('refri 1l')){ add('refri 1l', qty); continue; }
+    if(nome.includes('refri lata')){ add('refri lata', qty); continue; }
+    if(nome.includes('700')){ add('copo 700ml', qty); add('acai', 0.7 * qty); add('tampa', qty); add('colher', qty); add('sacola', qty); }
+    else if(nome.includes('500')){ add('copo 500ml', qty); add('acai', 0.5 * qty); add('tampa', qty); add('colher', qty); add('sacola', qty); }
+    else if(nome.includes('400')){ add('copo 400ml', qty); add('acai', 0.4 * qty); add('tampa', qty); add('colher', qty); add('sacola', qty); }
+    else if(nome.includes('300')){ add('copo 300ml', qty); add('acai', 0.3 * qty); add('tampa', qty); add('colher', qty); add('sacola', qty); }
+    if(nome.includes('cupuacu')) add('cupuaçu', (nome.includes('700') ? 0.7 : nome.includes('500') ? 0.5 : nome.includes('400') ? 0.4 : 0.3) * qty);
+  }
+
+  const acaiUnits = items.reduce((acc, item) => {
+    const nome = keyName(item.nome);
+    if(nome.includes('combo') && nome.includes('500') && nome.includes('300')) return acc + 2 * Number(item.qty || 1);
+    if(nome.includes('300') || nome.includes('400') || nome.includes('500') || nome.includes('700') || nome.includes('cupuacu')) return acc + Number(item.qty || 1);
+    return acc;
+  }, 0);
+
+  if(acaiUnits > 0){
+    if(extras.avela) add('creme de avela', 30 * acaiUnits);
+    if(extras.ninho) add('creme ninho', 30 * acaiUnits);
+    if(extras.morango) add('creme morango', 30 * acaiUnits);
+    if(extras.cremeAmendoim) add('creme amendoim', 30 * acaiUnits);
+    if(extras.cookies) add('creme cookies', 30 * acaiUnits);
+    if(!extras.avela && !extras.ninho && !extras.morango && !extras.cookies && !extras.cremeAmendoim) add('creme', 30 * acaiUnits);
+    if(extras.granola) add('granola', 15 * acaiUnits);
+    if(extras.amendoim) add('amendoim', 15 * acaiUnits);
+    if(extras.ovomaltine) add('ovomaltine', 15 * acaiUnits);
+    if(extras.leitePo) add('leite em po', 15 * acaiUnits);
+    if(extras.leiteCondensado) add('leite condensado', 20 * acaiUnits);
+  }
+
+  return snap;
+}
+async function applySnapshot(snapshot, factor){
+  await loadEstoque();
+  for (const [name, qty] of Object.entries(snapshot || {})) {
+    const item = estoqueMap[name];
+    if (!item) continue;
+    const newQty = Math.max(0, Number(item.quantidade || 0) + factor * Number(qty || 0));
+    await updateDoc(doc(db,'estoque', item.id), { quantidade: newQty });
+  }
+}
+async function setPedidoStatus(id, status){
+  const item = pedidos.find(x => x.id === id);
+  if(!item) return;
+  try{
+    if(status === 'Pago' && !item.estoqueAplicado){
+      const snap = buildSnapshotForPedido(item.pedido);
+      await applySnapshot(snap, -1);
+      await updateDoc(doc(db,'pedidos', id), { status: 'Pago', estoqueAplicado: true, estoqueSnapshot: snap, lancadoCaixa: false });
+      item.status = 'Pago'; item.estoqueAplicado = true; item.estoqueSnapshot = snap; item.lancadoCaixa = false;
+    } else if(status === 'Pendente'){
+      if(item.estoqueAplicado && item.estoqueSnapshot){
+        await applySnapshot(item.estoqueSnapshot, +1);
+      }
+      await updateDoc(doc(db,'pedidos', id), { status: 'Pendente', estoqueAplicado: false, estoqueSnapshot: null, lancadoCaixa: false });
+      item.status = 'Pendente'; item.estoqueAplicado = false; item.estoqueSnapshot = null; item.lancadoCaixa = false;
+    }
+  } catch(e){
+    console.error(e);
+    alert('Não foi possível atualizar o pedido/estoque.');
+  }
+}
+async function receberFiado(id){
+  const item = pedidos.find(x => x.id === id);
+  if(!item) return;
+  const forma = prompt("Pagamento recebido por qual forma?\\nDigite: Pix, Dinheiro ou Cartão", "Pix");
+  if(forma === null) return;
+  const pagamento = (forma || '').trim() || 'Pix';
+  try{
+    if(!item.estoqueAplicado){
+      const snap = buildSnapshotForPedido(item.pedido);
+      await applySnapshot(snap, -1);
+      await updateDoc(doc(db,'pedidos', id), {
+        status: 'Pago',
+        pagamento,
+        estoqueAplicado: true,
+        estoqueSnapshot: snap,
+        lancadoCaixa: false,
+        dataPagamento: hoje(),
+        horaPagamento: hora()
+      });
+      item.estoqueAplicado = true;
+      item.estoqueSnapshot = snap;
+    } else {
+      await updateDoc(doc(db,'pedidos', id), {
+        status: 'Pago',
+        pagamento,
+        lancadoCaixa: false,
+        dataPagamento: hoje(),
+        horaPagamento: hora()
+      });
+    }
+    item.status = 'Pago';
+    item.pagamento = pagamento;
+    item.lancadoCaixa = false;
+    renderHistory();
+    render();
+    alert("Fiado recebido e pronto para entrar no caixa.");
+  } catch(e){
+    console.error(e);
+    alert("Não foi possível receber o fiado.");
+  }
+}
+async function deletePedido(id){
+  const item = pedidos.find(x => x.id === id);
+  if(!item) return;
+  if(!confirm(`Excluir pedido de ${item.cliente}?`)) return;
+  try{
+    if(item.estoqueAplicado && item.estoqueSnapshot){
+      await applySnapshot(item.estoqueSnapshot, +1);
+    }
+    await updateDoc(doc(db,'pedidos', id), { deleted: true, status: 'Excluído', estoqueAplicado: false, estoqueSnapshot: null, lancadoCaixa: false });
+    pedidos = pedidos.filter(x => x.id !== id);
+  }catch(e){
+    console.error(e);
+    alert('Não foi possível excluir o pedido.');
+  }
+}
+async function carregar(){
+  els.lista.innerHTML = '<div class="empty">Carregando pedidos...</div>';
+  try{
+    const snap = await getDocs(collection(db,'pedidos'));
+    pedidos = sortPedidos(snap.docs.map(d => ({id:d.id, ...d.data()})).filter(p => !p.deleted));
+    await loadEstoque();
+    updateClientSuggestions();
+    renderHistory();
+    render();
+  }catch(e){
+    console.error(e);
+    els.lista.innerHTML = '<div class="empty">Erro ao carregar pedidos. Verifique as regras do Firebase.</div>';
+  }
+}
+function preencherPorTelefone(){
+  const tel = normalizePhone(els.telefone.value);
+  if(tel.length < 8) return;
+  const achado = pedidos.find(p => normalizePhone(p.telefone) === tel);
+  if(achado){
+    els.cliente.value = achado.cliente || '';
+    els.telefone.value = achado.telefone || els.telefone.value;
+  }
+}
+function preencherPorNome(){
+  const nome = (els.cliente.value || '').trim().toLowerCase();
+  if(!nome) return;
+  const achado = pedidos.find(p => (p.cliente || '').trim().toLowerCase() === nome);
+  if(achado){
+    els.cliente.value = achado.cliente || els.cliente.value;
+    if(!els.telefone.value.trim()) els.telefone.value = achado.telefone || '';
+  }
+}
+function filtrados(){
+  const search = els.searchInput.value.trim().toLowerCase();
+  const st = els.statusFilter.value;
+  const dt = els.dateFilter.value;
+  return pedidos.filter(p => {
+    const sOk = !search || [p.cliente,p.telefone,p.pedido].join(' ').toLowerCase().includes(search);
+    const stOk = st === 'todos' || p.status === st;
+    const dOk = !dt || toISO(p.data) === dt;
+    return sOk && stOk && dOk;
+  });
+}
+function groupByDate(rows){
+  const out = {};
+  rows.forEach(r => { (out[r.data] ||= []).push(r); });
+  return out;
+}
+function getPedidosNoPeriodo(range){
+  const hojeData = hojeISO();
+  const mesAtual = hojeData.slice(0,7);
+  return pedidos.filter(p => {
+    if(p.status !== 'Pago') return false;
+    const iso = toISO(p.data || '');
+    if(!iso) return false;
+    if(range === 'dia') return iso === hojeData;
+    if(range === 'mes') return iso.startsWith(mesAtual);
+    return true;
+  });
+}
+function renderMiniList(el, rows, formatter){
+  if(!rows.length){
+    el.innerHTML = '<div class="mini-muted">Sem dados neste período.</div>';
+    return;
+  }
+  el.innerHTML = rows.map(formatter).join('');
+}
+
+function renderAnalytics(){
+  const range = els.reportRange?.value || 'mes';
+  const rows = getPedidosNoPeriodo(range);
+  const clientesMap = new Map();
+  const pagamentosMap = new Map([['Pix',0],['Dinheiro',0],['Cartão',0]]);
+  const produtosMap = new Map();
+  const diaMap = new Map();
+
+  rows.forEach(p => {
+    const key = normalizePhone(p.telefone) || keyName(p.cliente || 'cliente sem telefone');
+    const atual = clientesMap.get(key) || { nome: p.cliente || 'Sem nome', telefone: p.telefone || '-', valor: 0, pedidos: 0 };
+    atual.valor += Number(p.valor || 0);
+    atual.pedidos += 1;
+    if(p.telefone) atual.telefone = p.telefone;
+    clientesMap.set(key, atual);
+
+    const forma = ['Pix','Dinheiro','Cartão'].includes(p.pagamento) ? p.pagamento : 'Outros';
+    pagamentosMap.set(forma, Number(pagamentosMap.get(forma) || 0) + Number(p.valor || 0));
+
+    inferPedidoItems(p.pedido).forEach(item => {
+      const nome = item.nome;
+      produtosMap.set(nome, Number(produtosMap.get(nome) || 0) + Number(item.qty || 1));
+    });
+
+    const data = p.data || '-';
+    diaMap.set(data, Number(diaMap.get(data) || 0) + Number(p.valor || 0));
+  });
+
+  const clientesRanking = [...clientesMap.values()].sort((a,b)=>b.valor-a.valor).slice(0,8);
+  const pagamentosResumo = [...pagamentosMap.entries()].filter(([,v]) => v > 0).sort((a,b)=>b[1]-a[1]);
+  const produtosResumo = [...produtosMap.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);
+
+  renderMiniList(els.clientesRanking, clientesRanking, item => `<div class="mini-item"><span>${esc(item.nome)}<br><small class="mini-muted">${esc(item.telefone || '-')} • ${item.pedidos} pedido(s)</small></span><span>${br(item.valor)}</span></div>`);
+  renderMiniList(els.pagamentosResumo, pagamentosResumo, ([nome, valor]) => `<div class="mini-item"><span>${esc(nome)}</span><span>${br(valor)}</span></div>`);
+  renderMiniList(els.produtosResumo, produtosResumo, ([nome, qtd]) => `<div class="mini-item"><span>${esc(nome)}</span><span>${Number(qtd)}</span></div>`);
+
+  const totalPeriodo = rows.reduce((acc, p) => acc + Number(p.valor || 0), 0);
+  const ticketMedio = rows.length ? totalPeriodo / rows.length : 0;
+  const vip = clientesRanking[0] || null;
+  const melhorDia = [...diaMap.entries()].sort((a,b) => b[1]-a[1])[0] || null;
+  const lucroEstimado = totalPeriodo * (Number(config.margem || 0) / 100);
+  const diasComVenda = diaMap.size || 0;
+  let metaAlvo = 0;
+  if(range === 'dia') metaAlvo = Number(config.metaDiaria || 0);
+  else if(range === 'mes') metaAlvo = Number(config.metaMensal || 0);
+  else metaAlvo = diasComVenda * Number(config.metaDiaria || 0);
+
+  const metaPercent = metaAlvo > 0 ? Math.min(999, (totalPeriodo / metaAlvo) * 100) : 0;
+  els.turboFaturamento.textContent = br(totalPeriodo);
+  els.turboTicket.textContent = br(ticketMedio);
+  els.turboVip.textContent = vip ? esc(vip.nome) : '-';
+  els.turboVipInfo.innerHTML = vip ? `${esc(vip.telefone || '-')} • ${vip.pedidos} pedido(s) • ${br(vip.valor)}` : 'Sem dados ainda';
+  els.turboMelhorDia.textContent = melhorDia ? esc(melhorDia[0]) : '-';
+  els.turboMelhorDiaInfo.innerHTML = melhorDia ? `${br(melhorDia[1])} no melhor fechamento` : 'Sem movimento ainda';
+  els.turboLucro.textContent = br(lucroEstimado);
+  els.turboMeta.textContent = `${metaPercent.toFixed(0)}%`;
+  els.turboMetaInfo.textContent = `${br(totalPeriodo)} / ${br(metaAlvo)}`;
+
+  if(range === 'mes'){
+    const hojeMes = hojeISO().slice(0,7);
+    const rowsMes = pedidos.filter(p => p.status === 'Pago' && toISO(p.data || '').startsWith(hojeMes));
+    const diaMesMap = new Map();
+    rowsMes.forEach(p => diaMesMap.set(p.data, Number(diaMesMap.get(p.data) || 0) + Number(p.valor || 0)));
+    const diasRodados = Math.max(1, diaMesMap.size);
+    const mediaDia = rowsMes.reduce((acc,p) => acc + Number(p.valor || 0), 0) / diasRodados;
+    const projecao = mediaDia * daysInMonth(hojeISO());
+    const faltaMeta = Math.max(0, Number(config.metaMensal || 0) - rowsMes.reduce((acc,p) => acc + Number(p.valor || 0), 0));
+    els.turboProj.innerHTML = `Projeção mensal: <strong>${br(projecao)}</strong> • média por dia com venda: <strong>${br(mediaDia)}</strong> • falta para bater a meta mensal: <strong>${br(faltaMeta)}</strong>.`;
+  } else if(range === 'dia'){
+    const faltaDia = Math.max(0, Number(config.metaDiaria || 0) - totalPeriodo);
+    els.turboProj.innerHTML = `Hoje faltam <strong>${br(faltaDia)}</strong> para a meta diária de <strong>${br(config.metaDiaria || 0)}</strong>.`;
+  } else {
+    els.turboProj.innerHTML = `No período completo, a meta foi calculada por dia com venda. Margem estimada atual: <strong>${Number(config.margem || 0).toFixed(0)}%</strong>.`;
+  }
+}
+
+function renderHistory(){
+  const groups = groupByDate(pedidos);
+  const dates = Object.keys(groups).sort((a,b) => {
+    const aI = toISO(a), bI = toISO(b);
+    return aI < bI ? 1 : -1;
+  });
+
+  els.hDias.textContent = dates.length;
+  els.hPedidos.textContent = pedidos.length;
+  els.hPagos.textContent = pedidos.filter(p => p.status === 'Pago').length;
+  els.hValor.textContent = br(pedidos.filter(p => p.status === 'Pago').reduce((a,b) => a + Number(b.valor || 0), 0));
+
+  if(!dates.length){
+    els.historyBody.innerHTML = '<tr><td colspan="5" class="empty">Nenhum pedido salvo ainda.</td></tr>';
+    renderAnalytics();
+    return;
+  }
+
+  els.historyBody.innerHTML = dates.map(date => {
+    const rows = groups[date];
+    const pagos = rows.filter(r => r.status === 'Pago');
+    const pend = rows.filter(r => r.status === 'Pendente');
+    return `<tr><td>${date}</td><td>${rows.length}</td><td>${pagos.length}</td><td>${pend.length}</td><td>${br(pagos.reduce((a,b) => a + Number(b.valor || 0), 0))}</td></tr>`;
+  }).join('');
+  renderAnalytics();
+}
+
+function render(){
+  const rows = filtrados();
+  const lifetimeMap = buildClientLifetimeMap();
+  const filteredDate = els.dateFilter.value;
+  const targetDateBr = filteredDate ? filteredDate.split('-').reverse().join('/') : hoje();
+  const dayRows = pedidos.filter(p => p.data === targetDateBr);
+  const fiadoAberto = dayRows.filter(p => p.status === 'Pendente' && String(p.pagamento||'').toLowerCase() === 'fiado').reduce((a,b)=>a+Number(b.valor||0),0);
+
+  els.mTotal.textContent = dayRows.length;
+  els.mPago.textContent = dayRows.filter(p => p.status === 'Pago').length;
+  els.mPend.textContent = dayRows.filter(p => p.status === 'Pendente').length;
+  els.mFiado.textContent = br(fiadoAberto);
+  els.mDataFiltro.textContent = filteredDate ? targetDateBr : 'Hoje';
+
+  if(!rows.length){
+    els.lista.innerHTML = '<div class="empty">Nenhum pedido encontrado.</div>';
+    return;
+  }
+
+  const groups = groupByDate(rows);
+  const dates = Object.keys(groups).sort((a,b) => {
+    const aI = toISO(a), bI = toISO(b);
+    return aI < bI ? 1 : -1;
+  });
+
+  els.lista.innerHTML = dates.map(date => `
+    <div class="day-group">
+      <div class="day-head">${date}</div>
+      ${groups[date].map(p => `
+        <div class="row">
+          <div data-label="Cliente"><div><strong>${esc(p.cliente)}</strong><br><span class="muted">${esc(p.telefone||'')}</span><br><span class="tiny">Total cliente: ${br((lifetimeMap.get(normalizePhone(p.telefone) || keyName(p.cliente || 'cliente')) || {}).valor || 0)}</span></div></div>
+          <div data-label="Pedido"><div>${esc(p.pedido)}</div></div>
+          <div data-label="Valor"><div>${br(p.valor)}</div></div>
+          <div data-label="Pagamento"><div>${esc(p.pagamento||'-')}</div></div>
+          <div data-label="Hora"><div>${esc(p.hora||'-')}</div></div>
+          <div data-label="Status"><div><span class="tag ${String(p.status||'Pendente').toLowerCase()}">${esc(p.status||'Pendente')}</span></div></div>
+          <div data-label="Ação">
+            <div class="actions">
+              <button class="a-btn" data-id="${p.id}" data-status="Pago">Pago</button>
+              <button class="a-btn" data-id="${p.id}" data-status="Pendente">Pendente</button>
+              ${String(p.pagamento||'').toLowerCase() === 'fiado' && p.status === 'Pendente' ? `<button class="a-btn receive" data-id="${p.id}" data-receive="1">Receber</button>` : ``}
+              <button class="a-btn delete" data-id="${p.id}" data-delete="1">Excluir</button>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.a-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      const id = btn.dataset.id;
+      if(btn.dataset.delete === '1'){
+        await deletePedido(id);
+      } else if(btn.dataset.receive === '1'){
+        await receberFiado(id);
+      } else {
+        await setPedidoStatus(id, btn.dataset.status);
+      }
+      renderHistory();
+      render();
+    });
+  });
+}
+
+els.telefone.addEventListener('input', preencherPorTelefone);
+els.telefone.addEventListener('blur', preencherPorTelefone);
+els.cliente.addEventListener('input', preencherPorNome);
+els.cliente.addEventListener('blur', preencherPorNome);
+
+els.pedido.addEventListener('blur', () => { els.pedido.value = expandPedidoCodes(els.pedido.value); });
+els.pedido.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    els.pedido.value = expandPedidoCodes(els.pedido.value);
+    els.valor.focus();
+  }
+});
+
+els.addBtn.addEventListener('click', async () => {
+  const cliente = els.cliente.value.trim();
+  const telefone = els.telefone.value.trim();
+  const pedido = expandPedidoCodes(els.pedido.value);
+  const valor = Number(els.valor.value || 0);
+  const pagamento = els.pagamento.value;
+  const dataPedidoBr = els.dataPedido.value ? isoToBr(els.dataPedido.value) : hoje();
+  if(!cliente || !pedido || !valor) return alert('Preencha cliente, pedido e valor.');
+
+  els.addBtn.disabled = true;
+  try{
+    let statusInicial = pagamento === 'Fiado' ? 'Pendente' : 'Pago';
+    let estoqueAplicado = false;
+    let estoqueSnapshot = null;
+    const itensResumo = inferPedidoItems(pedido).map(item => ({ nome: item.nome, qty: Number(item.qty || 1), code: item.code || '' }));
+
+    if (pagamento !== 'Fiado') {
+      estoqueSnapshot = buildSnapshotForPedido(pedido);
+      await applySnapshot(estoqueSnapshot, -1);
+      estoqueAplicado = true;
+    }
+
+    await addDoc(collection(db,'pedidos'), {
+      cliente, telefone, pedido, valor, pagamento,
+      status: statusInicial,
+      data: dataPedidoBr,
+      hora: hora(),
+      lancadoCaixa: false,
+      deleted: false,
+      estoqueAplicado,
+      estoqueSnapshot,
+      itensResumo,
+      createdAt: serverTimestamp()
+    });
+    els.cliente.value = '';
+    els.telefone.value = '';
+    els.pedido.value = '';
+    els.valor.value = '';
+    els.dataPedido.value = hojeISO();
+    els.searchInput.value = '';
+    els.statusFilter.value = 'todos';
+    els.dateFilter.value = '';
+    await carregar();
+  }catch(e){
+    console.error(e);
+    alert('Não foi possível salvar o pedido. Verifique as regras do Firebase.');
+  }finally{
+    els.addBtn.disabled = false;
+  }
+});
+
+[els.searchInput, els.statusFilter, els.dateFilter].forEach(el => {
+  el.addEventListener('input', render);
+  el.addEventListener('change', render);
+});
+syncConfigInputs();
+els.dataPedido.value = hojeISO();
+els.refreshBtn.addEventListener('click', carregar);
+els.saveConfigBtn?.addEventListener('click', () => {
+  saveConfig({ metaDiaria: Number(els.metaDiariaCfg.value || DEFAULT_CONFIG.metaDiaria), metaMensal: Number(els.metaMensalCfg.value || DEFAULT_CONFIG.metaMensal), margem: Number(els.margemCfg.value || DEFAULT_CONFIG.margem) });
+  renderAnalytics();
+  alert('Metas salvas neste aparelho.');
+});
+els.resetConfigBtn?.addEventListener('click', () => {
+  saveConfig(DEFAULT_CONFIG);
+  renderAnalytics();
+});
+els.reportRange?.addEventListener('change', renderAnalytics);
+els.clearFiltersBtn.addEventListener('click', () => {
+  els.searchInput.value = '';
+  els.statusFilter.value = 'todos';
+  els.dateFilter.value = '';
+  render();
+});
+
+carregar();
+</script>
+</body>
+</html>
